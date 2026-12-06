@@ -1,0 +1,502 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
+<meta name="color-scheme" content="light dark"/>
+<link rel="icon" href="data:,">
+<title>App de Precificação — Impressão 3D</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#F4F1EB; --surface:#FFFFFF; --surface2:#FFF8F0; --ink:#191C1A; --muted:#6B726D; --line:#E6E0D6;
+  --accent:#E85A17; --accent-dark:#C94A0F; --accent-soft:#FFE8D9; --teal:#0E7C6B; --teal-soft:#DFF3EE;
+  --gold:#B7791F; --red:#C0392B; --radius:18px; --shadow:0 10px 30px rgba(25,28,26,.08);
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#131614; --surface:#1C201E; --surface2:#24201C; --ink:#F2EFE9; --muted:#A8AFA9; --line:#2E3330; --accent-soft:#3A2317; --teal-soft:#17332E; --shadow:0 10px 30px rgba(0,0,0,.35); }
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Archivo",system-ui,-apple-system,Segoe UI,Roboto,sans-serif;line-height:1.5}
+button,input,select,textarea{font:inherit}
+button,[role="button"],select,summary,input:not([type="checkbox"]){min-height:44px}
+a{color:var(--accent-dark)}
+.wrap{max-width:1180px;margin:0 auto;padding:20px 18px 48px}
+.hero{padding:28px 0 8px;display:grid;grid-template-columns:1.4fr .6fr;gap:24px;align-items:end}
+.hero h1{font-size:clamp(34px,6vw,58px);line-height:.95;letter-spacing:-.03em;margin:0;font-weight:900}
+.hero h1 span{color:var(--accent)}
+.hero p{color:var(--muted);font-size:17px;max-width:620px;margin:14px 0 0}
+.hero-card{background:var(--ink);color:#fff;border-radius:20px;padding:20px}
+.hero-card small{letter-spacing:.12em;text-transform:uppercase;opacity:.7;font-weight:700;font-size:11px}
+.hero-card strong{display:block;font-size:28px;line-height:1.1;margin:8px 0 4px}
+.hero-card p{color:rgba(255,255,255,.75);font-size:14px;margin:0}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:24px 0 18px;position:sticky;top:10px;z-index:20;background:var(--bg);padding:6px 0}
+.tab{border:1.5px solid var(--line);background:var(--surface);color:var(--ink);padding:10px 18px;border-radius:999px;font-weight:700;cursor:pointer}
+.tab.active{background:var(--ink);color:#fff;border-color:var(--ink)}
+.tab b{background:var(--accent);color:#fff;border-radius:999px;padding:1px 8px;font-size:12px;margin-left:6px}
+.layout{display:grid;grid-template-columns:1.65fr .95fr;gap:18px;align-items:start}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:20px;box-shadow:var(--shadow);margin-bottom:16px}
+.card h2{margin:0 0 4px;font-size:19px;letter-spacing:-.02em}
+.card h2 i{font-style:normal;color:var(--accent)}
+.card .desc{color:var(--muted);font-size:14px;margin:0 0 16px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px}
+.field label{display:block;font-size:13px;font-weight:700;margin-bottom:6px}
+.field label span{color:var(--muted);font-weight:500}
+.field input,.field select,.field textarea{width:100%;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);border-radius:12px;padding:11px 12px;outline:none}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.field textarea{resize:vertical;min-height:74px}
+.hint{font-size:12px;color:var(--muted);margin-top:5px}
+.input-money{position:relative}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.chip{border:1px solid var(--line);background:var(--surface2);border-radius:999px;padding:8px 12px;min-height:36px;cursor:pointer;font-weight:600;font-size:13px}
+.chip:hover{border-color:var(--accent)}
+input[type=range]{width:100%;accent-color:var(--accent);min-height:36px}
+.result{position:sticky;top:78px}
+.price-box{background:var(--ink);color:#fff;border-radius:18px;padding:22px;margin:-20px -20px 18px}
+.price-box small{letter-spacing:.1em;text-transform:uppercase;font-size:11px;opacity:.7;font-weight:700}
+.price-big{font-family:"JetBrains Mono",monospace;font-size:clamp(36px,5vw,46px);font-weight:700;line-height:1;margin:8px 0 4px}
+.price-box p{margin:0;opacity:.75;font-size:14px}
+.kpis{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}
+.kpi{background:var(--surface2);border:1px solid var(--line);border-radius:14px;padding:12px}
+.kpi small{display:block;color:var(--muted);font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.06em}
+.kpi strong{font-family:"JetBrains Mono",monospace;font-size:17px}
+.breakdown{list-style:none;padding:0;margin:0}
+.breakdown li{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px dashed var(--line);font-size:14px}
+.breakdown li:last-child{border-bottom:none}
+.breakdown b{font-family:"JetBrains Mono",monospace;white-space:nowrap}
+.breakdown span{color:var(--muted)}
+.btn{border:none;border-radius:12px;padding:12px 16px;font-weight:800;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none}
+.btn-primary{background:var(--accent);color:#fff;width:100%}
+.btn-primary:hover{background:var(--accent-dark)}
+.btn-dark{background:var(--ink);color:#fff}
+.btn-ghost{background:transparent;border:1.5px solid var(--line);color:var(--ink)}
+.btn-teal{background:var(--teal);color:#fff}
+.btn-sm{padding:8px 12px;min-height:38px;font-size:14px;width:auto}
+.actions{display:grid;gap:10px;margin-top:16px}
+.actions2{display:flex;gap:10px;flex-wrap:wrap}
+.quote-preview{background:#FFFEF9;color:#1A1A1A;border:1.5px dashed #CFC8B8;border-radius:16px;padding:22px;white-space:pre-wrap;font-size:15px;line-height:1.65}
+@media (prefers-color-scheme: dark){.quote-preview{background:#FFFDF6}}
+.saved-card{border:1px solid var(--line);border-radius:16px;padding:16px;background:var(--surface);display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.saved-card h3{margin:0 0 4px;font-size:17px}
+.saved-card p{margin:0;color:var(--muted);font-size:14px}
+.saved-price{font-family:"JetBrains Mono",monospace;font-size:22px;font-weight:700;text-align:right}
+.empty{border:1.5px dashed var(--line);border-radius:16px;padding:28px;text-align:center;color:var(--muted)}
+.toast{position:fixed;left:50%;transform:translateX(-50%) translateY(20px);bottom:22px;background:var(--ink);color:#fff;padding:13px 18px;border-radius:999px;font-weight:700;opacity:0;pointer-events:none;transition:.25s;z-index:99;max-width:92vw;text-align:center;box-shadow:0 12px 30px rgba(0,0,0,.25)}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.view{display:none}.view.active{display:block}
+.steps{counter-reset:step;list-style:none;padding:0;margin:0;display:grid;gap:12px}
+.steps li{background:var(--surface2);border:1px solid var(--line);border-radius:14px;padding:14px 14px 14px 52px;position:relative}
+.steps li::before{counter-increment:step;content:counter(step);position:absolute;left:14px;top:14px;width:28px;height:28px;border-radius:50%;background:var(--accent);color:#fff;display:grid;place-items:center;font-weight:800}
+code{background:var(--accent-soft);padding:2px 6px;border-radius:6px;font-family:"JetBrains Mono",monospace;font-size:.9em}
+details{border:1px solid var(--line);border-radius:14px;padding:14px;background:var(--surface2)}
+summary{cursor:pointer;font-weight:800;padding:6px 0}
+.footer{color:var(--muted);font-size:13px;text-align:center;padding:24px 0 0}
+.print-only{display:none}
+@media(max-width:860px){.hero{grid-template-columns:1fr}.layout{grid-template-columns:1fr}.result{position:static}.grid3{grid-template-columns:1fr 1fr}}
+@media(max-width:560px){.grid2,.grid3{grid-template-columns:1fr}.wrap{padding:14px 14px 40px}.card{padding:16px}.price-box{margin:-16px -16px 16px}}
+@media print{body{background:#fff}.wrap>*:not(#printArea){display:none!important}#printArea{display:block!important}.quote-preview{border:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <div>
+      <h1>Quanto cobrar<br>pela sua <span>impressão 3D?</span></h1>
+      <p>Calcule o preço justo somando filamento, energia, tempo de máquina, seu trabalho e lucro — e já saia com o orçamento pronto para enviar ao cliente.</p>
+    </div>
+    <div class="hero-card">
+      <small>Exemplo rápido</small>
+      <strong>Suporte de roteador</strong>
+      <p>Preencha peso e tempo que o fatiador mostrou (Bambu Studio, Orca, PrusaSlicer…) e a calculadora faz o resto.</p>
+    </div>
+  </header>
+
+  <nav class="tabs" aria-label="Seções">
+    <button class="tab active" data-tab="calc">🧮 Calculadora</button>
+    <button class="tab" data-tab="saved">📁 Orçamentos salvos <b id="savedCount">0</b></button>
+    <button class="tab" data-tab="settings">⚙️ Meus dados &amp; GitHub Pages</button>
+  </nav>
+
+  <!-- CALCULADORA -->
+  <section id="view-calc" class="view active">
+    <div class="layout">
+      <div>
+        <div class="card">
+          <h2><i>01</i> &nbsp;A peça</h2>
+          <p class="desc">O que você vai imprimir e para quem.</p>
+          <div class="grid2">
+            <div class="field"><label>Nome da peça *</label><input id="pieceName" placeholder="Ex.: Suporte de parede para roteador" value="Suporte de parede para roteador"></div>
+            <div class="field"><label>Nome do cliente</label><input id="clientName" placeholder="Ex.: Maria Silva"></div>
+            <div class="field"><label>Quantidade</label><input id="qty" type="number" min="1" step="1" value="1"></div>
+            <div class="field"><label>Prazo de entrega</label><input id="deadline" placeholder="Ex.: 3 dias úteis"></div>
+          </div>
+          <div class="field" style="margin-top:14px"><label>Descrição para o cliente <span>(aparece no orçamento)</span></label><textarea id="pieceDesc" placeholder="Ex.: Impresso em PLA preto, alta resistência, acompanha parafusos e buchas. Medidas 24,5 × 6 × 14 cm.">Impresso em PLA, acabamento caprichado e pronto para instalar.</textarea></div>
+        </div>
+
+        <div class="card">
+          <h2><i>02</i> &nbsp;Filamento e impressão</h2>
+          <p class="desc">Use o peso e o tempo estimados pelo seu fatiador.</p>
+          <div class="grid2">
+            <div class="field"><label>Peso da peça (gramas) *</label><input id="weight" type="number" min="0" step="0.1" value="180"><div class="hint">Inclua suportes e brim, se usar.</div></div>
+            <div class="field"><label>Preço do filamento (R$ / kg)</label><input id="filamentPrice" type="number" min="0" step="0.01" value="110"></div>
+          </div>
+          <div class="chips" aria-label="Tipos de filamento comuns">
+            <button class="chip" data-fil="PLA" data-price="110">PLA · R$ 110/kg</button>
+            <button class="chip" data-fil="PETG" data-price="115">PETG · R$ 115/kg</button>
+            <button class="chip" data-fil="ABS" data-price="105">ABS · R$ 105/kg</button>
+            <button class="chip" data-fil="TPU" data-price="140">TPU · R$ 140/kg</button>
+          </div>
+          <div class="field" style="margin-top:14px"><label>Tipo de filamento</label><input id="filamentType" value="PLA"></div>
+          <div class="grid3" style="margin-top:14px">
+            <div class="field"><label>Tempo — horas</label><input id="timeH" type="number" min="0" step="1" value="6"></div>
+            <div class="field"><label>Tempo — minutos</label><input id="timeM" type="number" min="0" max="59" step="1" value="30"></div>
+            <div class="field"><label>Potência da impressora (W)</label><input id="powerW" type="number" min="0" step="1" value="150"><div class="hint">Veja na etiqueta / manual.</div></div>
+          </div>
+          <div class="grid2" style="margin-top:14px">
+            <div class="field"><label>Tarifa de energia (R$ / kWh)</label><input id="energyRate" type="number" min="0" step="0.01" value="0.95"><div class="hint">Está na sua conta de luz.</div></div>
+            <div class="field"><label>Desgaste e manutenção (R$ / hora)</label><input id="wearRate" type="number" min="0" step="0.01" value="2.00"><div class="hint">Bico, mesa, correias, depreciação.</div></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2><i>03</i> &nbsp;Seu trabalho e extras</h2>
+          <div class="grid2">
+            <div class="field"><label>Preparo + pós-processamento (min)</label><input id="laborMin" type="number" min="0" step="1" value="20"><div class="hint">Fatiar, tirar suporte, lixar, embalar…</div></div>
+            <div class="field"><label>Valor da sua hora (R$)</label><input id="laborRate" type="number" min="0" step="0.01" value="30"></div>
+            <div class="field"><label>Embalagem e extras por peça (R$)</label><input id="extras" type="number" min="0" step="0.01" value="3.00"><div class="hint">Caixa, parafusos, cola, frete local…</div></div>
+            <div class="field"><label>Taxa de falha (%)</label><input id="failRate" type="number" min="0" max="90" step="1" value="10"><div class="hint">Cobre peças perdidas e reimpressões.</div></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2><i>04</i> &nbsp;Lucro e desconto</h2>
+          <div class="grid2">
+            <div class="field"><label>Margem de lucro — <span id="marginLabel">100%</span></label><input id="margin" type="range" min="0" max="300" step="5" value="100"><div class="hint">100% = você cobra o dobro do custo. Arraste e veja o preço mudar.</div></div>
+            <div class="field"><label>Margem exata (%)</label><input id="marginNum" type="number" min="0" step="1" value="100"></div>
+            <div class="field"><label>Desconto para o cliente (%)</label><input id="discount" type="number" min="0" max="90" step="1" value="0"></div>
+            <div class="field"><label>Arredondar preço final para</label><select id="rounding"><option value="0">Não arredondar</option><option value="0.9">Terminar em ,90</option><option value="1">Real fechado (R$ 50,00)</option><option value="5">Múltiplo de R$ 5</option></select></div>
+          </div>
+        </div>
+      </div>
+
+      <aside class="card result" aria-live="polite">
+        <div class="price-box">
+          <small>Preço de venda — total</small>
+          <div class="price-big" id="totalPrice">R$ 0,00</div>
+          <p id="unitLine">R$ 0,00 por peça</p>
+        </div>
+        <div class="kpis">
+          <div class="kpi"><small>Custo por peça</small><strong id="kpiCost">R$ 0,00</strong></div>
+          <div class="kpi"><small>Lucro no pedido</small><strong id="kpiProfit" style="color:var(--teal)">R$ 0,00</strong></div>
+          <div class="kpi"><small>Tempo total</small><strong id="kpiTime">0h00</strong></div>
+          <div class="kpi"><small>Material</small><strong id="kpiMat">R$ 0,00</strong></div>
+        </div>
+        <h3 style="margin:0 0 6px;font-size:15px">De onde vem esse preço?</h3>
+        <ul class="breakdown" id="breakdown"></ul>
+        <div class="actions">
+          <button class="btn btn-primary" id="btnSave">💾 Salvar orçamento</button>
+          <button class="btn btn-dark" id="btnQuote">📄 Gerar orçamento pro cliente</button>
+          <button class="btn btn-ghost" id="btnCopyCalc">Copiar resumo dos custos</button>
+          <button class="btn btn-ghost" id="btnReset">Limpar / nova peça</button>
+        </div>
+        <p class="hint" style="margin-top:12px">Salvos ficam neste navegador, neste aparelho — como você escolheu para usar no GitHub Pages. Faça backup em “Meus dados” de vez em quando.</p>
+      </aside>
+    </div>
+
+    <div class="card" id="quoteCard" style="display:none">
+      <h2>Orçamento pronto para enviar</h2>
+      <p class="desc">Confira, ajuste o texto se quiser e envie. Esse é o texto que o cliente vê — sem seus custos internos.</p>
+      <div class="quote-preview" id="quotePreview"></div>
+      <div class="actions2" style="margin-top:16px">
+        <button class="btn btn-teal" id="btnCopyQuote">📋 Copiar para WhatsApp</button>
+        <button class="btn btn-dark btn-sm" id="btnDownloadTxt" style="min-height:44px">⬇️ Baixar .txt</button>
+        <button class="btn btn-ghost btn-sm" id="btnDownloadHtml" style="min-height:44px">⬇️ Baixar orçamento (.html)</button>
+        <a class="btn btn-ghost btn-sm" id="btnWhats" href="#" target="_blank" rel="noopener" style="min-height:44px">Abrir no WhatsApp</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- SALVOS -->
+  <section id="view-saved" class="view">
+    <div class="card">
+      <h2>Orçamentos salvos</h2>
+      <p class="desc">Toque em “Abrir” para recalcular ou ajustar um orçamento antigo.</p>
+      <div class="field"><label>Buscar por peça ou cliente</label><input id="searchSaved" placeholder="Ex.: suporte, Maria…"></div>
+      <div id="savedList" style="display:grid;gap:12px;margin-top:16px"></div>
+    </div>
+  </section>
+
+  <!-- CONFIG -->
+  <section id="view-settings" class="view">
+    <div class="layout" style="grid-template-columns:1fr 1fr">
+      <div>
+        <div class="card">
+          <h2>Meus dados no orçamento</h2>
+          <p class="desc">Aparecem no cabeçalho e no rodapé do orçamento do cliente.</p>
+          <div class="grid2">
+            <div class="field"><label>Nome do negócio</label><input id="bizName" placeholder="Ex.: Clebson 3D Prints"></div>
+            <div class="field"><label>Seu nome</label><input id="bizOwner" placeholder="Ex.: Clebson"></div>
+            <div class="field"><label>WhatsApp</label><input id="bizWhats" placeholder="Ex.: (00) 90000-0000"></div>
+            <div class="field"><label>Validade padrão (dias)</label><input id="bizValidity" type="number" value="7" min="1"></div>
+          </div>
+          <div class="field" style="margin-top:14px"><label>Condições padrão</label><textarea id="bizTerms" placeholder="Ex.: 50% de entrada para iniciar e restante na entrega.">Pagamento: 50% de entrada para iniciar a produção e o restante na entrega.
+Produção começa após a confirmação do pagamento.</textarea></div>
+          <button class="btn btn-primary" id="btnSaveBiz" style="margin-top:14px">Salvar meus dados</button>
+        </div>
+        <div class="card">
+          <h2>Backup dos orçamentos</h2>
+          <p class="desc">Como o salvamento é só neste navegador, exporte um arquivo de backup para não perder nada ao trocar de celular ou limpar o navegador.</p>
+          <div class="actions2">
+            <button class="btn btn-dark" id="btnExport">⬇️ Exportar backup (.json)</button>
+            <label class="btn btn-ghost" style="cursor:pointer">⬆️ Importar backup<input id="importFile" type="file" accept=".json,application/json" hidden></label>
+          </div>
+        </div>
+      </div>
+      <div>
+        <div class="card">
+          <h2>Como publicar no GitHub Pages</h2>
+          <p class="desc">Esta mesma página é um arquivo único <code>index.html</code> — perfeita para o GitHub Pages gratuito.</p>
+          <ol class="steps">
+            <li><strong>Baixe esta página</strong> com o botão abaixo e guarde o arquivo como <code>index.html</code>.</li>
+            <li>No GitHub, crie um repositório público chamado, por exemplo, <code>precificacao-3d</code>.</li>
+            <li>Faça upload do <code>index.html</code> na raiz do repositório e confirme o commit.</li>
+            <li>Vá em <strong>Settings → Pages</strong>, em “Branch” escolha <code>main</code> e <code>/ (root)</code>, e salve.</li>
+            <li>Em 1–2 minutos seu app fica no ar no endereço que o GitHub mostrar nessa mesma tela. Cada aparelho salva seus próprios orçamentos no navegador dele.</li>
+          </ol>
+          <button class="btn btn-primary" id="btnDownloadPage" style="margin-top:16px">⬇️ Baixar esta página (index.html)</button>
+          <p class="hint" style="margin-top:10px">Dica: depois de publicar, abra o link no celular e use “Adicionar à tela inicial” — vira um app.</p>
+        </div>
+        <details>
+          <summary>Como a conta é feita?</summary>
+          <p style="color:var(--muted);font-size:14px">Material = peso ÷ 1000 × preço do kg. Energia = potência ÷ 1000 × horas × tarifa. Depois somam desgaste (horas × valor/hora), sua mão de obra (minutos × valor da hora), embalagem/extras, a taxa de falha por cima do custo e, por fim, a sua margem de lucro. Quantidade e desconto entram no final.</p>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <p class="footer">Feito para quem imprime e vende — calcule, salve e envie o orçamento sem planilha.</p>
+</div>
+
+<div id="printArea" class="print-only"><div class="quote-preview" id="quotePrint"></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+  var $=function(id){return document.getElementById(id)};
+  var fmt=function(v){return v.toLocaleString('pt-BR',{style:'currency',currency:'BRL'})};
+  var num=function(id){var v=parseFloat(($(id).value||'').toString().replace(',','.'));return isNaN(v)?0:v};
+  var toastTimer=null;
+  function toast(msg){var t=$('toast');t.textContent=msg;t.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(function(){t.classList.remove('show')},2600)}
+
+  // Tabs
+  var tabs=document.querySelectorAll('.tab');
+  tabs.forEach(function(b){b.addEventListener('click',function(){
+    tabs.forEach(function(x){x.classList.remove('active')});b.classList.add('active');
+    document.querySelectorAll('.view').forEach(function(v){v.classList.remove('active')});
+    $('view-'+b.dataset.tab).classList.add('active');
+    if(b.dataset.tab==='saved') renderSaved();
+    window.scrollTo({top:0,behavior:'smooth'});
+  })});
+
+  // Filament chips
+  document.querySelectorAll('.chip').forEach(function(c){c.addEventListener('click',function(){
+    $('filamentPrice').value=c.dataset.price; $('filamentType').value=c.dataset.fil; calc(); toast(c.dataset.fil+' selecionado');
+  })});
+
+  // Margin sync
+  $('margin').addEventListener('input',function(){$('marginNum').value=this.value;$('marginLabel').textContent=this.value+'%';calc()});
+  $('marginNum').addEventListener('input',function(){$('margin').value=this.value;$('marginLabel').textContent=(this.value||0)+'%';calc()});
+
+  var inputs=['pieceName','clientName','qty','deadline','pieceDesc','weight','filamentPrice','filamentType','timeH','timeM','powerW','energyRate','wearRate','laborMin','laborRate','extras','failRate','discount','rounding'];
+  inputs.forEach(function(id){var el=$(id);if(el){el.addEventListener('input',calc);el.addEventListener('change',calc)}});
+
+  var lastCalc=null;
+  function calc(){
+    var qty=Math.max(1,Math.round(num('qty')||1));
+    var hours=num('timeH')+(num('timeM')/60);
+    var material=(num('weight')/1000)*num('filamentPrice');
+    var energy=(num('powerW')/1000)*hours*num('energyRate');
+    var wear=hours*num('wearRate');
+    var labor=(num('laborMin')/60)*num('laborRate');
+    var extras=num('extras');
+    var subtotal=material+energy+wear+labor+extras;
+    var failCost=subtotal*(num('failRate')/100);
+    var costUnit=subtotal+failCost;
+    var margin=num('marginNum');
+    var priceUnit=costUnit*(1+margin/100);
+    var discount=num('discount');
+    priceUnit=priceUnit*(1-discount/100);
+    // rounding on total unit price
+    var r=$('rounding').value;
+    if(r==='0.9'){priceUnit=Math.floor(priceUnit)+0.90; if(priceUnit<0.90) priceUnit=0.90;}
+    else if(r==='1'){priceUnit=Math.round(priceUnit)}
+    else if(r==='5'){priceUnit=Math.round(priceUnit/5)*5}
+    var total=priceUnit*qty;
+    var profitTotal=total-(costUnit*qty);
+    lastCalc={qty:qty,hours:hours,material:material,energy:energy,wear:wear,labor:labor,extras:extras,subtotal:subtotal,failCost:failCost,costUnit:costUnit,priceUnit:priceUnit,total:total,profitTotal:profitTotal,margin:margin};
+
+    $('totalPrice').textContent=fmt(total);
+    $('unitLine').textContent=fmt(priceUnit)+' por peça × '+qty+(discount>0?' · com '+discount+'% de desconto':'');
+    $('kpiCost').textContent=fmt(costUnit);
+    $('kpiProfit').textContent=fmt(profitTotal);
+    var hh=Math.floor(hours), mm=Math.round((hours-hh)*60);
+    $('kpiTime').textContent=hh+'h'+String(mm).padStart(2,'0');
+    $('kpiMat').textContent=fmt(material);
+    var rows=[
+      ['Filamento','peso × preço do kg',material],
+      ['Energia elétrica','potência × tempo × tarifa',energy],
+      ['Desgaste / manutenção','tempo × valor por hora',wear],
+      ['Sua mão de obra','preparo e acabamento',labor],
+      ['Embalagem e extras','por peça',extras],
+      ['Taxa de falha ('+num('failRate')+'%)','reimpressões e perdas',failCost],
+    ];
+    $('breakdown').innerHTML=rows.map(function(rw){return '<li><span>'+rw[0]+'<br><small>'+rw[1]+'</small></span><b>'+fmt(rw[2])+'</b></li>'}).join('')+
+      '<li><span><strong>Custo total por peça</strong></span><b>'+fmt(costUnit)+'</b></li>'+
+      '<li><span><strong>Lucro por peça</strong></span><b style="color:var(--teal)">'+fmt(priceUnit-costUnit)+'</b></li>';
+    return lastCalc;
+  }
+
+  function collect(){
+    var o={id:Date.now(),createdAt:new Date().toISOString()};
+    inputs.forEach(function(id){o[id]=$(id).value});
+    o.margin=$('marginNum').value;
+    var c=calc(); o.calc=c; return o;
+  }
+  function applyData(o){
+    inputs.forEach(function(id){if(o[id]!==undefined && $(id)) $(id).value=o[id]});
+    if(o.margin){$('marginNum').value=o.margin;$('margin').value=o.margin;$('marginLabel').textContent=o.margin+'%'}
+    calc();
+  }
+
+  // Storage — explicitamente no navegador, como escolhido pelo usuário
+  function loadQuotes(){try{return JSON.parse(localStorage.getItem('precifica3d_quotes')||'[]')}catch(e){return[]}}
+  function saveQuotes(q){localStorage.setItem('precifica3d_quotes',JSON.stringify(q));$('savedCount').textContent=q.length}
+  function loadBiz(){try{return JSON.parse(localStorage.getItem('precifica3d_biz')||'{}')}catch(e){return{}}}
+  function applyBiz(){
+    var b=loadBiz();
+    if(b.bizName) $('bizName').value=b.bizName;
+    if(b.bizOwner) $('bizOwner').value=b.bizOwner;
+    if(b.bizWhats) $('bizWhats').value=b.bizWhats;
+    if(b.bizValidity) $('bizValidity').value=b.bizValidity;
+    if(b.bizTerms) $('bizTerms').value=b.bizTerms;
+  }
+  $('btnSaveBiz').addEventListener('click',function(){
+    var b={bizName:$('bizName').value,bizOwner:$('bizOwner').value,bizWhats:$('bizWhats').value,bizValidity:$('bizValidity').value,bizTerms:$('bizTerms').value};
+    localStorage.setItem('precifica3d_biz',JSON.stringify(b)); toast('Meus dados salvos neste navegador ✓');
+  });
+
+  $('btnSave').addEventListener('click',function(){
+    if(!$('pieceName').value.trim()){toast('Dê um nome para a peça antes de salvar');$('pieceName').focus();return}
+    var q=loadQuotes(); var item=collect(); q.unshift(item); saveQuotes(q);
+    toast('Orçamento salvo neste navegador ✓'); renderSaved();
+  });
+
+  function quoteText(o){
+    o=o||collect(); var b=loadBiz(); var c=o.calc||calc();
+    var biz=b.bizName||'Orçamento — Impressão 3D';
+    var lines=[];
+    lines.push('*'+biz.toUpperCase()+'*');
+    lines.push('Orçamento de impressão 3D');
+    lines.push('--------------------------------');
+    if(o.clientName||$('clientName').value) lines.push('Cliente: '+(o.clientName||$('clientName').value));
+    lines.push('Peça: '+(o.pieceName||$('pieceName').value));
+    if(o.pieceDesc||$('pieceDesc').value) lines.push('Descrição: '+(o.pieceDesc||$('pieceDesc').value));
+    lines.push('Filamento: '+($('filamentType').value||'PLA'));
+    lines.push('Quantidade: '+c.qty);
+    lines.push('Valor unitário: '+fmt(c.priceUnit));
+    lines.push('');
+    lines.push('*TOTAL: '+fmt(c.total)+'*');
+    lines.push('');
+    if(o.deadline||$('deadline').value) lines.push('Prazo: '+(o.deadline||$('deadline').value));
+    lines.push('Validade deste orçamento: '+(b.bizValidity||7)+' dias');
+    if(b.bizTerms){lines.push('');lines.push(b.bizTerms)}
+    lines.push('');
+    lines.push('Qualquer dúvida, é só chamar!');
+    if(b.bizOwner||b.bizWhats) lines.push((b.bizOwner||'')+(b.bizWhats?' · '+b.bizWhats:''));
+    return lines.join('\n');
+  }
+
+  $('btnQuote').addEventListener('click',function(){
+    var txt=quoteText(); $('quotePreview').textContent=txt; $('quotePrint').textContent=txt;
+    $('quoteCard').style.display='block';
+    $('btnWhats').href='https://wa.me/?text='+encodeURIComponent(txt);
+    $('quoteCard').scrollIntoView({behavior:'smooth',block:'start'});
+  });
+  $('btnCopyQuote').addEventListener('click',function(){copyText($('quotePreview').textContent,'Orçamento copiado — cole no WhatsApp ✓')});
+  $('btnCopyCalc').addEventListener('click',function(){
+    var c=calc(); var txt='Resumo de custos — '+$('pieceName').value+'\nCusto por peça: '+fmt(c.costUnit)+'\nPreço de venda: '+fmt(c.priceUnit)+' (×'+c.qty+' = '+fmt(c.total)+')\nLucro no pedido: '+fmt(c.profitTotal);
+    copyText(txt,'Resumo copiado ✓');
+  });
+  function copyText(txt,msg){
+    if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(function(){toast(msg)},function(){fallbackCopy(txt,msg)})}
+    else fallbackCopy(txt,msg);
+  }
+  function fallbackCopy(txt,msg){var ta=document.createElement('textarea');ta.value=txt;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');toast(msg)}catch(e){toast('Selecione o texto e copie manualmente')}ta.remove()}
+
+  $('btnDownloadTxt').addEventListener('click',function(){
+    download(new Blob([$('quotePreview').textContent],{type:'text/plain;charset=utf-8'}),'orcamento-'+slug($('pieceName').value)+'.txt');
+  });
+  $('btnDownloadHtml').addEventListener('click',function(){
+    var txt=$('quotePreview').textContent;
+    var html='<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>Orçamento</title><style>body{font-family:Arial,sans-serif;max-width:680px;margin:40px auto;padding:24px;line-height:1.7;color:#111}pre{white-space:pre-wrap;font:inherit}</style></head><body><pre>'+txt.replace(/&/g,'&amp;').replace(/</g,'&lt;')+'</pre></body></html>';
+    download(new Blob([html],{type:'text/html;charset=utf-8'}),'orcamento-'+slug($('pieceName').value)+'.html');
+    toast('Orçamento baixado — abra e imprima pelo navegador se quiser PDF ✓');
+  });
+  $('btnReset').addEventListener('click',function(){
+    $('pieceName').value='';$('clientName').value='';$('pieceDesc').value='';$('qty').value=1;$('weight').value='';$('quoteCard').style.display='none';calc();$('pieceName').focus();toast('Nova peça — formulário limpo');
+  });
+  function slug(s){return (s||'peca').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'peca'}
+  function download(blob,name){var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(a.href)},2000)}
+
+  // Saved list
+  function renderSaved(){
+    var q=loadQuotes(); $('savedCount').textContent=q.length;
+    var term=($('searchSaved').value||'').toLowerCase();
+    var list=q.filter(function(x){return !term||(x.pieceName+' '+(x.clientName||'')).toLowerCase().includes(term)});
+    if(!list.length){$('savedList').innerHTML='<div class="empty">'+(q.length?'Nenhum orçamento encontrado para essa busca.':'Nenhum orçamento salvo ainda.<br>Calcule uma peça e toque em “Salvar orçamento”.')+'</div>';return}
+    $('savedList').innerHTML='';
+    list.forEach(function(item){
+      var div=document.createElement('div');div.className='saved-card';
+      var d=new Date(item.createdAt); var when=d.toLocaleDateString('pt-BR')+' às '+d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
+      div.innerHTML='<div><h3></h3><p></p><p style="font-size:13px"></p></div><div><div class="saved-price"></div><div class="actions2" style="margin-top:10px;justify-content:flex-end"></div></div>';
+      div.querySelector('h3').textContent=item.pieceName||'Peça sem nome';
+      div.querySelectorAll('p')[0].textContent=(item.clientName?item.clientName+' · ':'')+(item.qty||1)+' un. · '+(item.filamentType||'PLA');
+      div.querySelectorAll('p')[1].textContent=when;
+      div.querySelector('.saved-price').textContent=fmt(item.calc?item.calc.total:0);
+      var acts=div.querySelector('.actions2');
+      function mk(label,cls,fn){var b=document.createElement('button');b.className='btn '+cls;b.textContent=label;b.addEventListener('click',fn);acts.appendChild(b);return b}
+      mk('Abrir','btn-dark btn-sm',function(){applyData(item);document.querySelector('[data-tab="calc"]').click();toast('Orçamento carregado ✓')});
+      mk('Orçamento','btn-teal btn-sm',function(){applyData(item);document.querySelector('[data-tab="calc"]').click();setTimeout(function(){$('btnQuote').click()},80)});
+      var delBtn=mk('Excluir','btn-ghost btn-sm',function(){
+        if(delBtn.dataset.confirm==='1'){saveQuotes(loadQuotes().filter(function(x){return x.id!==item.id}));renderSaved();toast('Orçamento excluído')}
+        else{delBtn.dataset.confirm='1';delBtn.textContent='Confirmar exclusão?';delBtn.style.borderColor='var(--red)';delBtn.style.color='var(--red)';setTimeout(function(){if(delBtn.isConnected){delBtn.dataset.confirm='';delBtn.textContent='Excluir';delBtn.style.borderColor='';delBtn.style.color=''}},3500)}
+      });
+      $('savedList').appendChild(div);
+    });
+  }
+  $('searchSaved').addEventListener('input',renderSaved);
+
+  // Backup
+  $('btnExport').addEventListener('click',function(){
+    download(new Blob([JSON.stringify({quotes:loadQuotes(),biz:loadBiz(),exportedAt:new Date().toISOString()},null,2)],{type:'application/json'}),'backup-precificacao-3d.json');toast('Backup baixado ✓');
+  });
+  $('importFile').addEventListener('change',function(){
+    var f=this.files[0]; if(!f) return; var r=new FileReader();
+    r.onload=function(){try{var data=JSON.parse(r.result); if(data.quotes){saveQuotes(data.quotes)} if(data.biz){localStorage.setItem('precifica3d_biz',JSON.stringify(data.biz));applyBiz()} renderSaved();toast('Backup importado ✓')}catch(e){toast('Arquivo inválido — importação cancelada')}};
+    r.readAsText(f); this.value='';
+  });
+
+  // Download page for GitHub Pages
+  $('btnDownloadPage').addEventListener('click',function(){
+    var html='<!doctype html>\n'+document.documentElement.outerHTML;
+    download(new Blob([html],{type:'text/html;charset=utf-8'}),'index.html');toast('index.html baixado — suba no seu repositório ✓');
+  });
+
+  applyBiz(); saveQuotes(loadQuotes()); calc(); renderSaved();
+})();
+</script>
+</body>
+</html>
