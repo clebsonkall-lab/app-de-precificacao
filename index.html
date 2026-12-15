@@ -98,7 +98,27 @@ summary{cursor:pointer;font-weight:800;padding:6px 0}
 .print-only{display:none}
 @media(max-width:860px){.hero{grid-template-columns:1fr}.layout{grid-template-columns:1fr}.result{position:static}.grid3{grid-template-columns:1fr 1fr}}
 @media(max-width:560px){.grid2,.grid3{grid-template-columns:1fr}.wrap{padding:14px 14px 40px}.card{padding:16px}.price-box{margin:-16px -16px 16px}}
-@media print{body{background:#fff}.wrap>*:not(#printArea){display:none!important}#printArea{display:block!important}.quote-preview{border:none}}
+@media print{
+  :root{--bg:#fff;--surface:#fff;--surface2:#FFF8F0;--ink:#191C1A;--muted:#555B57;--line:#D8D2C4;--accent:#E85A17;--accent-dark:#C94A0F;--accent-soft:#FFE8D9;--teal-soft:#DFF3EE;--shadow:none}
+  body{background:#fff;color:#191C1A;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .wrap{max-width:none;padding:0}
+  .tabs,.actions,.actions2,.chips,.toast,.footer,.hero-card{display:none!important}
+  .hero{padding:0 0 10px;display:block}
+  .hero h1{font-size:30px}
+  .hero p{font-size:13px;margin-top:6px}
+  .layout{grid-template-columns:1.5fr 1fr;gap:12px}
+  .result{position:static}
+  .card{box-shadow:none;break-inside:avoid;padding:14px;margin-bottom:12px}
+  .price-box{margin:-14px -14px 14px;padding:16px}
+  .field input,.field select,.field textarea{border:1px solid #C9C2B2;background:#fff;color:#191C1A;padding:7px 9px;min-height:0}
+  input[type=range]{display:none}
+  details{display:none}
+  body.print-quote .wrap{display:none!important}
+  body.print-quote #printArea{display:block!important}
+  body:not(.print-quote) #printArea{display:none!important}
+  .quote-preview{border:none}
+  @page{margin:12mm}
+}
 </style>
 </head>
 <body>
@@ -201,6 +221,7 @@ summary{cursor:pointer;font-weight:800;padding:6px 0}
           <button class="btn btn-primary" id="btnSave">💾 Salvar orçamento</button>
           <button class="btn btn-dark" id="btnQuote">📄 Gerar orçamento pro cliente</button>
           <button class="btn btn-ghost" id="btnCopyCalc">Copiar resumo dos custos</button>
+          <button class="btn btn-ghost" id="btnPrintPage">🖨️ Imprimir página / salvar PDF</button>
           <button class="btn btn-ghost" id="btnReset">Limpar / nova peça</button>
         </div>
         <p class="hint" style="margin-top:12px">Salvos ficam neste navegador, neste aparelho — como você escolheu para usar no GitHub Pages. Faça backup em “Meus dados” de vez em quando.</p>
@@ -215,6 +236,7 @@ summary{cursor:pointer;font-weight:800;padding:6px 0}
         <button class="btn btn-teal" id="btnCopyQuote">📋 Copiar para WhatsApp</button>
         <button class="btn btn-dark btn-sm" id="btnDownloadTxt" style="min-height:44px">⬇️ Baixar .txt</button>
         <button class="btn btn-ghost btn-sm" id="btnDownloadHtml" style="min-height:44px">⬇️ Baixar orçamento (.html)</button>
+        <button class="btn btn-ghost btn-sm" id="btnPrintQuote" style="min-height:44px">🖨️ Imprimir só o orçamento</button>
         <a class="btn btn-ghost btn-sm" id="btnWhats" href="#" target="_blank" rel="noopener" style="min-height:44px">Abrir no WhatsApp</a>
       </div>
     </div>
@@ -426,6 +448,9 @@ Produção começa após a confirmação do pagamento.</textarea></div>
     $('btnWhats').href='https://wa.me/?text='+encodeURIComponent(txt);
     $('quoteCard').scrollIntoView({behavior:'smooth',block:'start'});
   });
+  $('btnPrintPage').addEventListener('click',function(){document.body.classList.remove('print-quote');window.print()});
+  $('btnPrintQuote').addEventListener('click',function(){document.body.classList.add('print-quote');window.print()});
+  window.addEventListener('afterprint',function(){document.body.classList.remove('print-quote')});
   $('btnCopyQuote').addEventListener('click',function(){copyText($('quotePreview').textContent,'Orçamento copiado — cole no WhatsApp ✓')});
   $('btnCopyCalc').addEventListener('click',function(){
     var c=calc(); var txt='Resumo de custos — '+$('pieceName').value+'\nCusto por peça: '+fmt(c.costUnit)+'\nPreço de venda: '+fmt(c.priceUnit)+' (×'+c.qty+' = '+fmt(c.total)+')\nLucro no pedido: '+fmt(c.profitTotal);
